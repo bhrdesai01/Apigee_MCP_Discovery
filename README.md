@@ -1,4 +1,3 @@
-# Apigee_MCP_Discovery
 
 ## Apigee Enterprise MCP Gateway — Progressive Discovery PoC
 
