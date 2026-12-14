@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<APIProxy name="mcp-poc-knowledge-rest-api">
+    <DisplayName>Knowledge Base Mocked REST API</DisplayName>
+    <Description>Pure Apigee mocked REST API serving the 12 brokerage policy, margin, option-tier, settlement, and fee endpoints behind the native Apigee MCP Discovery Proxy.</Description>
+</APIProxy>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Javascript name="JS-UnwrapDomainCall" timeLimit="200">
+    <DisplayName>Resolve Registry Domain &amp; Unwrap JSON-RPC Tool Call</DisplayName>
+    <ResourceURL>jsc://JS-UnwrapDomainCall.js</ResourceURL>
+</Javascript>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Javascript name="JS-MockKnowledgeApi" timeLimit="200">
+    <DisplayName>Mock Knowledge REST API Handler</DisplayName>
+    <ResourceURL>jsc://JS-MockKnowledgeApi.js</ResourceURL>
+</Javascript>

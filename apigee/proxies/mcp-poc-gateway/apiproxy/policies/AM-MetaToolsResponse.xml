@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-MetaToolsResponse">
+    <DisplayName>Return 3 Progressive Discovery Meta-Tools</DisplayName>
+    <AssignVariable>
+        <Name>mcp.cache_status</Name>
+        <Value>BYPASS</Value>
+    </AssignVariable>
+    <Set>
+        <StatusCode>200</StatusCode>
+        <Headers>
+            <Header name="Content-Type">application/json; charset=utf-8</Header>
+        </Headers>
+        <Payload contentType="application/json">{
+  "jsonrpc": "2.0",
+  "id": "{parsepayload.ParsePayload-MCP.json-rpc.request.id}",
+  "result": {
+    "tools": [
+      {
+        "name": "list_domains",
+        "description": "List all MCP backend domain namespaces, sub-categories, and tool counts that the current caller credential is authorized to access through Apigee.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      },
+      {
+        "name": "search_tools",
+        "description": "Batch-search across authorized MCP domains in a single call to load full JSON inputSchemas for all tools needed by the current task (scored per query, deduplicated, capped at 10 total tools).",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "queries": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "string"
+              },
+              "description": "1-5 focused tool queries to run together in one call. Prefix a query with '&lt;domain&gt;:' to scope it to one domain from list_domains (e.g. ['trading:option chain greeks', 'trading:covered call order', 'knowledge:pattern day trading margin'])."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8,
+              "default": 3,
+              "description": "Max tools to return per query (default 3)."
+            }
+          },
+          "required": [
+            "queries"
+          ]
+        }
+      },
+      {
+        "name": "call_tool",
+        "description": "Execute an authorized downstream MCP tool discovered via search_tools by passing its namespaced '&lt;domain&gt;__&lt;tool&gt;' identifier and arguments through Apigee Layer 1 policy enforcement.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tool_name": {
+              "type": "string",
+              "description": "Namespaced tool identifier formatted as '&lt;domain&gt;__&lt;tool_name&gt;'."
+            },
+            "arguments": {
+              "type": "object",
+              "description": "JSON arguments object conforming to the target tool's inputSchema."
+            }
+          },
+          "required": [
+            "tool_name",
+            "arguments"
+          ]
+        }
+      }
+    ]
+  }
+}</Payload>
+    </Set>
+    <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</AssignMessage>

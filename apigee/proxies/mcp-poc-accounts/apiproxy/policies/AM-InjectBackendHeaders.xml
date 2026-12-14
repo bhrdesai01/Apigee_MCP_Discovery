@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-InjectBackendHeaders">
+    <DisplayName>Inject Southbound Headers</DisplayName>
+    <AssignVariable>
+        <Name>target.copy.pathsuffix</Name>
+        <Value>false</Value>
+    </AssignVariable>
+    <Set>
+        <Headers>
+            <Header name="X-Backend-Gateway-Token">{private.backend_gateway_token}</Header>
+            <Header name="X-Apigee-Domain">accounts</Header>
+            <Header name="X-Apigee-Message-Id">{messageid}</Header>
+        </Headers>
+    </Set>
+    <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</AssignMessage>

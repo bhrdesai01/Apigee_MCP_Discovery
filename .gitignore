@@ -1,0 +1,21 @@
+# Local secrets, credentials & generated runtime state
+.env
+.env.local
+.runtime_config.json
+*runtime_config*.json
+*.key
+*.pem
+
+# Staged Apigee build outputs (created only by apigee/deploy_apigee.py --render-only)
+apigee/.build/
+apigee/products/
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+*.log
+benchmark_results*.json

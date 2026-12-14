@@ -1,0 +1,805 @@
+openapi: 3.0.3
+info:
+  title: Brokerage Policy, Margin & Settlement Knowledge API
+  description: Read-only brokerage compliance, FINRA Rule 4210 margin, option approval tier, T+1 settlement, and fee schedule
+    REST API exposed as MCP tools via Apigee MCP Discovery Proxy.
+  version: 1.0.0
+servers:
+- url: https://${APIGEE_INGRESS_HOST}/mcp-poc/v1/knowledge-api
+  description: Apigee mocked Knowledge REST API proxy
+paths:
+  /margin-policy/search:
+    get:
+      operationId: search_margin_policy_handbook
+      summary: '[margin_policy] Search Margin Policy Handbook'
+      description: '[margin_policy] Search house and FINRA Rule 4210 / Federal Reserve Reg-T initial and maintenance margin
+        policy sections.'
+      parameters:
+      - name: query
+        in: query
+        required: true
+        description: Margin policy search topic (e.g. concentrated equity surcharge, naked put minimum, intraday call).
+        schema:
+          type: string
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /options/approval-levels:
+    get:
+      operationId: get_option_approval_level_rules
+      summary: '[derivatives_policy] Get Option Approval Level Rules'
+      description: '[derivatives_policy] Retrieve account eligibility, minimum equity, and permitted strategy rules across
+        Option Approval Tiers 0 through 3.'
+      parameters:
+      - name: approval_tier
+        in: query
+        required: false
+        description: approval_tier parameter for get_option_approval_level_rules.
+        schema:
+          type: string
+          enum:
+          - ALL
+          - TIER_0_COVERED
+          - TIER_1_LONG
+          - TIER_2_SPREADS
+          - TIER_3_UNCOVERED
+          default: ALL
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /settlement/rules:
+    get:
+      operationId: lookup_settlement_cycle_rules
+      summary: '[trading_operations] Lookup Settlement Cycle Rules'
+      description: '[trading_operations] Lookup SEC Rule 15c6-1 T+1 equity/corporate bond and T+1 listed option settlement,
+        good-faith violation, and free-riding rules.'
+      parameters:
+      - name: instrument_type
+        in: query
+        required: false
+        description: instrument_type parameter for lookup_settlement_cycle_rules.
+        schema:
+          type: string
+          enum:
+          - EQUITY
+          - LISTED_OPTION
+          - TREASURY
+          - MUTUAL_FUND
+          default: EQUITY
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /margin-policy/pdt:
+    get:
+      operationId: get_pattern_day_trading_policy
+      summary: '[margin_policy] Get Pattern Day Trading Policy'
+      description: '[margin_policy] Retrieve FINRA Pattern Day Trader (PDT) 4-in-5 business-day definition, $25,000 minimum
+        equity lock, and one-time PDT reset policy.'
+      parameters:
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /fees/schedule:
+    get:
+      operationId: search_fee_and_commission_schedule
+      summary: '[pricing_disclosures] Search Fee And Commission Schedule'
+      description: '[pricing_disclosures] Lookup online equity, per-contract option ($0.65), futures, broker-assisted, and
+        wire fee schedules.'
+      parameters:
+      - name: category
+        in: query
+        required: false
+        description: category parameter for search_fee_and_commission_schedule.
+        schema:
+          type: string
+          enum:
+          - ONLINE_EQUITY
+          - OPTIONS
+          - FUTURES
+          - WIRES_TRANSFERS
+          - ALL
+          default: ALL
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /retirement/ira-rules:
+    get:
+      operationId: get_ira_contribution_and_distribution_rules
+      summary: '[retirement_tax] Get Ira Contribution And Distribution Rules'
+      description: '[retirement_tax] Lookup annual IRS Traditional/Roth/SEP IRA contribution limits, catch-up rules, and Required
+        Minimum Distribution (RMD) age tables.'
+      parameters:
+      - name: tax_year
+        in: query
+        required: false
+        description: tax_year parameter for get_ira_contribution_and_distribution_rules.
+        schema:
+          type: integer
+          default: 2026
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /retirement/wash-sale:
+    get:
+      operationId: lookup_wash_sale_tax_guidance
+      summary: '[retirement_tax] Lookup Wash Sale Tax Guidance'
+      description: '[retirement_tax] Retrieve IRS Publication 550 substantially-identical security and cross-account IRA wash-sale
+        cost-basis adjustment rules.'
+      parameters:
+      - name: scenario
+        in: query
+        required: false
+        description: Optional scenario such as equity-to-call-option replacement.
+        schema:
+          type: string
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /margin-policy/reg-t-vs-portfolio:
+    get:
+      operationId: get_reg_t_vs_portfolio_margin_comparison
+      summary: '[margin_policy] Get Reg T Vs Portfolio Margin Comparison'
+      description: '[margin_policy] Compare $2,000 Reg-T margin vs $125,000+ OCC TIMS risk-based Portfolio Margin eligibility,
+        leverage, and auto-liquidation rules.'
+      parameters:
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /trading-ops/order-routing-faq:
+    get:
+      operationId: search_order_routing_and_execution_quality_faq
+      summary: '[trading_operations] Search Order Routing And Execution Quality Faq'
+      description: '[trading_operations] Retrieve SEC Rule 606 order routing disclosures, NBBO price improvement statistics,
+        and odd-lot handling policies.'
+      parameters:
+      - name: topic
+        in: query
+        required: false
+        description: topic parameter for search_order_routing_and_execution_quality_faq.
+        schema:
+          type: string
+          default: NBBO price improvement
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /trading-ops/extended-hours:
+    get:
+      operationId: get_extended_hours_trading_disclosures
+      summary: '[trading_operations] Get Extended Hours Trading Disclosures'
+      description: '[trading_operations] Lookup pre-market and after-hours ECN eligibility, limit-only order restrictions,
+        and wider spread risk disclosures.'
+      parameters:
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /trading-ops/corporate-actions:
+    get:
+      operationId: lookup_corporate_action_handling_policy
+      summary: '[trading_operations] Lookup Corporate Action Handling Policy'
+      description: '[trading_operations] Lookup mandatory vs voluntary corporate action cutoffs, split adjustments on OCC
+        option deliverables, and tender offer elections.'
+      parameters:
+      - name: action_type
+        in: query
+        required: false
+        description: action_type parameter for lookup_corporate_action_handling_policy.
+        schema:
+          type: string
+          enum:
+          - STOCK_SPLIT
+          - MERGER_TENDER
+          - SPINOFF
+          - SPECIAL_DIVIDEND
+          default: STOCK_SPLIT
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string
+  /servicing/acat-timeline:
+    get:
+      operationId: get_account_transfer_acat_timeline
+      summary: '[servicing_kb] Get Account Transfer Acat Timeline'
+      description: '[servicing_kb] Lookup NSCC ACATS full and partial brokerage transfer timelines, residual sweep schedules,
+        and non-transferable asset rules.'
+      parameters:
+      - name: transfer_type
+        in: query
+        required: false
+        description: transfer_type parameter for get_account_transfer_acat_timeline.
+        schema:
+          type: string
+          enum:
+          - FULL_ACAT
+          - PARTIAL_ACAT
+          - INTERNAL_JOURNAL
+          default: FULL_ACAT
+      - name: audience_segment
+        in: query
+        required: false
+        description: Client segment used to tailor policy thresholds, fee tiers, and regulatory disclosures.
+        schema:
+          type: string
+          enum:
+          - RETAIL_SELF_DIRECTED
+          - ACTIVE_TRADER
+          - INDEPENDENT_ADVISOR
+          - INSTITUTIONAL
+          default: ACTIVE_TRADER
+      - name: include_regulatory_citations
+        in: query
+        required: false
+        description: Include FINRA, SEC, OCC, and Federal Reserve Reg-T section citations in knowledge responses.
+        schema:
+          type: boolean
+          default: true
+      - name: jurisdiction
+        in: query
+        required: false
+        description: Regulatory rulebook jurisdiction.
+        schema:
+          type: string
+          enum:
+          - US_DOMESTIC_FINRA_SEC
+          - INTERNATIONAL_REG_S
+          - ERISA_QUALIFIED_PLAN
+          default: US_DOMESTIC_FINRA_SEC
+      responses:
+        '200':
+          description: Successful brokerage knowledge policy lookup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domain:
+                    type: string
+                  tool:
+                    type: string
+                  backend_source:
+                    type: string
+                  policy_doc_id:
+                    type: string
+                  summary:
+                    type: string
+                  citations:
+                    type: array
+                    items:
+                      type: string

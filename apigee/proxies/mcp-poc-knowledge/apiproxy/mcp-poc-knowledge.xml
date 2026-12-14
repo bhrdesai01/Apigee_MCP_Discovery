@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<APIProxy name="mcp-poc-knowledge">
+    <DisplayName>MCP Domain Discovery Proxy - Knowledge</DisplayName>
+    <Description>Native Apigee MCP Discovery Proxy exposing the 12 mocked Knowledge REST API endpoints as governed MCP tools via OpenAPI-to-MCP transcoding.</Description>
+</APIProxy>

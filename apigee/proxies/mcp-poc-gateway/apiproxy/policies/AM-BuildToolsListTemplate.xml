@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-BuildToolsListTemplate">
+    <DisplayName>Build Reusable MCP tools/list Fan-Out Template</DisplayName>
+    <AssignVariable>
+        <Name>mcp.tools_list_payload</Name>
+        <Value>{"jsonrpc":"2.0","id":1,"method":"tools/list"}</Value>
+    </AssignVariable>
+    <AssignVariable>
+        <Name>mcp.fanout_base_url</Name>
+        <Template>https://{request.header.host}</Template>
+    </AssignVariable>
+</AssignMessage>

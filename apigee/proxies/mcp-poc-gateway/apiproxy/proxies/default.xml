@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ProxyEndpoint name="default">
+    <PreFlow name="PreFlow">
+        <Request>
+            <Step>
+                <Name>FC-McpGovernance</Name>
+                <Condition>(request.verb = "POST")</Condition>
+            </Step>
+        </Request>
+        <Response/>
+    </PreFlow>
+    <Flows>
+        <Flow name="MCP-MethodNotAllowed">
+            <Condition>(request.verb = "GET") or (request.verb = "DELETE")</Condition>
+            <Request/>
+            <Response>
+                <Step>
+                    <Name>AM-MethodNotAllowed</Name>
+                </Step>
+            </Response>
+        </Flow>
+        <Flow name="MCP-Notification">
+            <Condition>(parsepayload.ParsePayload-MCP.json-rpc.request.method = "notifications/initialized")</Condition>
+            <Request/>
+            <Response>
+                <Step>
+                    <Name>AM-NotificationAck</Name>
+                </Step>
+            </Response>
+        </Flow>
+        <Flow name="MCP-Ping">
+            <Condition>(parsepayload.ParsePayload-MCP.json-rpc.request.method = "ping")</Condition>
+            <Request/>
+            <Response>
+                <Step>
+                    <Name>AM-PingResponse</Name>
+                </Step>
+            </Response>
+        </Flow>
+        <Flow name="MCP-Handshake">
+            <Condition>(parsepayload.ParsePayload-MCP.json-rpc.request.method = "initialize") or (parsepayload.ParsePayload-MCP.json-rpc.request.method = "server/discover")</Condition>
+            <Request/>
+            <Response>
+                <Step>
+                    <Name>AM-HandshakeResponse</Name>
+                </Step>
+            </Response>
+        </Flow>
+        <Flow name="MCP-MetaToolsList">
+            <Condition>(parsepayload.ParsePayload-MCP.operation = "tools/list")</Condition>
+            <Request/>
+            <Response>
+                <Step>
+                    <Name>AM-MetaToolsResponse</Name>
+                </Step>
+            </Response>
+        </Flow>
+        <Flow name="MCP-CatalogDiscovery">
+            <Condition>(parsepayload.ParsePayload-MCP.operation = "tools/call/list_domains") or (parsepayload.ParsePayload-MCP.operation = "tools/call/search_tools")</Condition>
+            <Request>
+                <Step>
+                    <Name>EV-ExtractToolArgs</Name>
+                    <Condition>(parsepayload.ParsePayload-MCP.operation = "tools/call/search_tools")</Condition>
+                </Step>
+                <Step>
+                    <Name>LC-LookupCatalog-0</Name>
+                </Step>
+                <Step>
+                    <Name>LC-LookupCatalog-1</Name>
+                    <Condition>(lookupcache.LC-LookupCatalog-0.cachehit = true) and (mcp.cat_chunk_0 JavaRegex "^[2-4]#.*")</Condition>
+                </Step>
+                <Step>
+                    <Name>LC-LookupCatalog-2</Name>
+                    <Condition>(lookupcache.LC-LookupCatalog-0.cachehit = true) and (mcp.cat_chunk_0 JavaRegex "^[3-4]#.*")</Condition>
+                </Step>
+                <Step>
+                    <Name>LC-LookupCatalog-3</Name>
+                    <Condition>(lookupcache.LC-LookupCatalog-0.cachehit = true) and (mcp.cat_chunk_0 JavaRegex "^4#.*")</Condition>
+                </Step>
+                <Step>
+                    <Name>KVM-ReadDomainRegistry</Name>
+                    <Condition>(lookupcache.LC-LookupCatalog-0.cachehit = false) or ((mcp.cat_chunk_0 JavaRegex "^[2-4]#.*") and (lookupcache.LC-LookupCatalog-1.cachehit = false)) or ((mcp.cat_chunk_0 JavaRegex "^[3-4]#.*") and (lookupcache.LC-LookupCatalog-2.cachehit = false)) or ((mcp.cat_chunk_0 JavaRegex "^4#.*") and (lookupcache.LC-LookupCatalog-3.cachehit = false))</Condition>
+                </Step>
+                <Step>
+                    <Name>AM-BuildToolsListTemplate</Name>
+                    <Condition>(lookupcache.LC-LookupCatalog-0.cachehit = false) or ((mcp.cat_chunk_0 JavaRegex "^[2-4]#.*") and (lookupcache.LC-LookupCatalog-1.cachehit = false)) or ((mcp.cat_chunk_0 JavaRegex "^[3-4]#.*") and (lookupcache.LC-LookupCatalog-2.cachehit = false)) or ((mcp.cat_chunk_0 JavaRegex "^4#.*") and (lookupcache.LC-LookupCatalog-3.cachehit = false))</Condition>
+                </Step>
+                <Step>
+                    <Name>JS-FanoutCatalog</Name>
+                    <Condition>(lookupcache.LC-LookupCatalog-0.cachehit = false) or ((mcp.cat_chunk_0 JavaRegex "^[2-4]#.*") and (lookupcache.LC-LookupCatalog-1.cachehit = false)) or ((mcp.cat_chunk_0 JavaRegex "^[3-4]#.*") and (lookupcache.LC-LookupCatalog-2.cachehit = false)) or ((mcp.cat_chunk_0 JavaRegex "^4#.*") and (lookupcache.LC-LookupCatalog-3.cachehit = false))</Condition>
+                </Step>
+                <Step>
+                    <Name>PC-PopulateCatalog-0</Name>
+                    <Condition>(mcp.fanout_ran = "true") and (mcp.all_domains_unauthorized != "true") and (mcp.catalog_nonempty = "true")</Condition>
+                </Step>
+                <Step>
+                    <Name>PC-PopulateCatalog-1</Name>
+                    <Condition>(mcp.fanout_ran = "true") and (mcp.all_domains_unauthorized != "true") and (mcp.catalog_nonempty = "true") and (mcp.cat_has_chunk_1 = "true")</Condition>
+                </Step>
+                <Step>
+                    <Name>PC-PopulateCatalog-2</Name>
+                    <Condition>(mcp.fanout_ran = "true") and (mcp.all_domains_unauthorized != "true") and (mcp.catalog_nonempty = "true") and (mcp.cat_has_chunk_2 = "true")</Condition>
+                </Step>
+                <Step>
+                    <Name>PC-PopulateCatalog-3</Name>
+                    <Condition>(mcp.fanout_ran = "true") and (mcp.all_domains_unauthorized != "true") and (mcp.catalog_nonempty = "true") and (mcp.cat_has_chunk_3 = "true")</Condition>
+                </Step>
+            </Request>
+            <Response>
+                <Step>
+                    <Name>JS-BuildDiscoveryResponse</Name>
+                </Step>
+            </Response>
+        </Flow>
+        <Flow name="MCP-CallDomainTool">
+            <Condition>(parsepayload.ParsePayload-MCP.operation = "tools/call/call_tool")</Condition>
+            <Request>
+                <Step>
+                    <Name>KVM-ReadDomainRegistry</Name>
+                </Step>
+                <Step>
+                    <Name>EV-ExtractToolArgs</Name>
+                </Step>
+                <Step>
+                    <Name>JS-UnwrapDomainCall</Name>
+                </Step>
+                <Step>
+                    <Name>RF-InvalidDomainRoute</Name>
+                    <Condition>(mcp.route_valid = "false")</Condition>
+                </Step>
+            </Request>
+            <Response/>
+        </Flow>
+    </Flows>
+    <PostFlow name="PostFlow">
+        <Request/>
+        <Response>
+            <Step>
+                <Name>JS-FinalizeMcpResponse</Name>
+                <Condition>(request.verb = "POST")</Condition>
+            </Step>
+            <Step>
+                <Name>AM-SetFacadeHeaders</Name>
+            </Step>
+        </Response>
+    </PostFlow>
+    <HTTPProxyConnection>
+        <BasePath>/mcp-poc/v1/mcp</BasePath>
+    </HTTPProxyConnection>
+    <RouteRule name="route-domain-https">
+        <Condition>(parsepayload.ParsePayload-MCP.operation = "tools/call/call_tool") and (mcp.route_valid = "true") and (mcp.target_transport = "https")</Condition>
+        <TargetEndpoint>domain-https</TargetEndpoint>
+    </RouteRule>
+    <RouteRule name="route-domain-proxy">
+        <Condition>(parsepayload.ParsePayload-MCP.operation = "tools/call/call_tool") and (mcp.route_valid = "true")</Condition>
+        <TargetEndpoint>domain-local</TargetEndpoint>
+    </RouteRule>
+    <RouteRule name="loopback"/>
+</ProxyEndpoint>

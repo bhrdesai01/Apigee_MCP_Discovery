@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<APIProxy name="mcp-poc-accounts">
+    <DisplayName>MCP Domain Proxy - Accounts</DisplayName>
+    <Description>Thin Layer 1 Apigee MCP Proxy delegating governance to sf-mcp-domain-governance and routing to the accounts MCP server with Cloud Run OIDC auth.</Description>
+</APIProxy>

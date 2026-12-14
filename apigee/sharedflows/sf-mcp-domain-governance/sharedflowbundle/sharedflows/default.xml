@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<SharedFlow name="default">
+    <Step>
+        <Name>ParsePayload-MCP</Name>
+    </Step>
+    <Step>
+        <Name>VerifyAPIKey-1</Name>
+    </Step>
+    <Step>
+        <Name>Quota-PerToolLimit</Name>
+        <Condition>(parsepayload.ParsePayload-MCP.json-rpc.request.method = "tools/call") or (parsepayload.ParsePayload-MCP.json-rpc.request.method = "tools/list")</Condition>
+    </Step>
+    <Step>
+        <Name>SA-ProtectBackend</Name>
+    </Step>
+</SharedFlow>

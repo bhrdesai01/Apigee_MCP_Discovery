@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 Google LLC
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apigee MCP Gateway — Single-Connector Progressive Discovery PoC</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-alt: #17213c;
+      --border: #26355d;
+      --text: #e8eefc;
+      --muted: #95a5c6;
+      --accent: #4da3ff;
+      --green: #2dd4bf;
+      --emerald: #22c55e;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, #0f1936 0%, #15254d 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .connector-pill {
+      background: #0a1226;
+      border: 1px solid #314b84;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot-live {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    main {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 20px 28px 48px;
+    }
+    .controls-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    select, textarea, input[type="text"] {
+      width: 100%;
+      background: #0a1122;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      background: var(--panel-alt);
+      color: #c8d7f8;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover, .preset-btn.active { border-color: var(--accent); color: #fff; background: #1d2d54; }
+    .scenario-note {
+      margin-top: 8px;
+      background: #0b1326;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 9px 12px;
+      font-size: 0.81rem;
+      color: #c8d7f8;
+      line-height: 1.45;
+    }
+    .scenario-note strong { color: var(--text); }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      color: var(--green);
+      font-family: var(--mono);
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .product-list {
+      list-style: none;
+      margin: 6px 0 4px;
+      padding: 0;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: #93c5fd;
+    }
+    .product-list li {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .pane {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pane.progressive { border-top: 3px solid var(--green); }
+    .pane.flat { border-top: 3px solid var(--amber); }
+    .pane-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .pane-header h2 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+    .badge-green { background: rgba(45, 212, 191, 0.16); color: var(--green); }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-red { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #0a1122;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.79rem;
+    }
+    .mini-stats div strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .mini-stats .stat-sub {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .answer-box {
+      background: #0b1326;
+      border: 1px solid #223259;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+    }
+    .wire-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wire-item {
+      background: #0a1122;
+      border: 1px solid #1f2e52;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .wire-item:hover { border-color: var(--accent); }
+    .inspector-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 20, 0.72);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .inspector-overlay.open { display: flex; }
+    .inspector-dialog {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      width: min(920px, 100%);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .inspector-dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .inspector-dialog-head label { margin: 0; }
+    .close-btn {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .close-btn:hover { border-color: var(--accent); }
+    pre {
+      background: #080d1a;
+      border: 1px solid #1e2d50;
+      border-radius: 8px;
+      padding: 12px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      color: #d6e3ff;
+      max-height: 68vh;
+      margin: 0;
+    }
+    .status-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .spinner {
+      display: none;
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(77, 163, 255, 0.28);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    .spinner.active { display: inline-block; }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .status-banner {
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+    @media (max-width: 1100px) {
+      .kpi-grid, .split-grid, .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Apigee Enterprise MCP Gateway — Progressive Discovery PoC (v2.1)</h1>
+    </div>
+    <div class="connector-pill">
+      <span class="dot-live"></span>
+      <span>MCP Endpoint: <strong id="connectorUrl">Loading...</strong></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls-card">
+      <div class="controls-grid">
+        <div>
+          <label for="personaSelect">Active Apigee API Product Persona (Credential RBAC)</label>
+          <select id="personaSelect">
+            <option value="analyst_readonly">Market Research Analyst — Read-Only Access to 80 tools (68 Trading, 12 Knowledge, 0 Accounts)</option>
+            <option value="advisor_full">Licensed Financial Advisor — Full Access to 124 tools (96 Trading, 12 Knowledge, 16 Accounts)</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Quick Brokerage Scenarios (Click to Populate Prompt)</label>
+      <div class="preset-row">
+        <button id="presetBtn0" class="preset-btn active" onclick="setPreset(0)">Scenario 1: Lookup Option Chain Greeks + PDT Policy + Place Order</button>
+        <button id="presetBtn1" class="preset-btn" onclick="setPreset(1)">Scenario 2: Get Household Balances + Trading Buying Power</button>
+        <button id="presetBtn2" class="preset-btn" onclick="setPreset(2)">Scenario 3: Analyze NVDA Volatility Skew + RSI Setup + Option Approval Tiers</button>
+      </div>
+
+      <label for="promptInput">Agent Prompt</label>
+      <textarea id="promptInput" oninput="onPromptEdited()">Pull the December 2026 AAPL option chain Greeks, check our Pattern Day Trading margin policy rules, and attempt to place a 1-contract AAPL 235 covered call order on account ACCT-104829 at a $3.80 limit credit.</textarea>
+      <div id="scenarioNote" class="scenario-note"></div>
+
+      <div class="action-row">
+        <button id="runCompareBtn" class="btn btn-primary" onclick="runComparison()">Run Live Side-by-Side Agent Comparison</button>
+        <button class="btn btn-secondary" onclick="runDirectRpc('list_domains')">Inspect Live list_domains()</button>
+        <button class="btn btn-secondary" onclick="runDirectRpc('search_tools')">Test Live search_tools('option chain greeks')</button>
+        <button class="btn btn-danger" onclick="runDirectRpc('redteam_order')">Red-Team: Attempt Hidden Order Mutation</button>
+        <button class="btn btn-danger" onclick="runDirectRpc('redteam_accounts')">Red-Team: Attempt Unauthorized ACH Withdrawal</button>
+        <span class="status-wrap">
+          <span id="statusSpinner" class="spinner" aria-hidden="true"></span>
+          <span id="statusBanner" class="status-banner"></span>
+        </span>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Turn-1 Schema Token Reduction</div>
+        <div class="kpi-val" id="kpiTurn1">--</div>
+        <div class="kpi-sub" id="kpiTurn1Sub">Run live comparison to measure</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Multi-Turn Prompt Token Savings</div>
+        <div class="kpi-val" id="kpiCum">--</div>
+        <div class="kpi-sub" id="kpiCumSub">Cumulative tokens across agent loop</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">tools/list Wire Compression</div>
+        <div class="kpi-val" id="kpiWire">--</div>
+        <div class="kpi-sub" id="kpiWireSub">Initial JSON-RPC schema payload</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active API Product Governance</div>
+        <div id="kpiProduct"><div class="kpi-val" style="font-size:1.05rem;color:#93c5fd;">--</div></div>
+        <div class="kpi-sub" id="kpiProductSub">Layer 1 ParsePayload + PayloadOperations</div>
+      </div>
+    </section>
+
+    <section class="split-grid">
+      <div class="pane progressive">
+        <div class="pane-header">
+          <h2>Progressive Discovery</h2>
+          <span class="badge badge-green" id="progBadge">3 Meta-Tools</span>
+        </div>
+        <div class="mini-stats">
+          <div>Turn-1 Tokens<strong id="progT1">--</strong></div>
+          <div>Cumulative Tokens<strong id="progCum">--</strong></div>
+          <div>End-to-End Time<strong id="progMs">--</strong><span id="progMsSplit" class="stat-sub"></span></div>
+        </div>
+        <div>
+          <label>Live MCP JSON-RPC Wire Trace (Click Frame to Inspect Headers &amp; Payload)</label>
+          <div id="progWire" class="wire-list"><div style="color:var(--muted);font-size:0.82rem;">No frames yet.</div></div>
+        </div>
+        <div>
+          <label>Grounded Agent Final Answer</label>
+          <div id="progAnswer" class="answer-box">Ready to execute live against Apigee X + Vertex AI.</div>
+        </div>
+      </div>
+
+      <div class="pane flat">
+        <div class="pane-header">
+          <h2>Flat Multi-Server Fan-Out</h2>
+          <span class="badge badge-amber" id="flatBadge">80 / 124 Tools Upfront</span>
+        </div>
+        <div class="mini-stats">
+          <div>Turn-1 Tokens<strong id="flatT1">--</strong></div>
+          <div>Cumulative Tokens<strong id="flatCum">--</strong></div>
+          <div>End-to-End Time<strong id="flatMs">--</strong><span id="flatMsSplit" class="stat-sub"></span></div>
+        </div>
+        <div>
+          <label>Live MCP JSON-RPC Wire Trace (Click Frame to Inspect Headers &amp; Payload)</label>
+          <div id="flatWire" class="wire-list"><div style="color:var(--muted);font-size:0.82rem;">No frames yet.</div></div>
+        </div>
+        <div>
+          <label>Grounded Agent Final Answer</label>
+          <div id="flatAnswer" class="answer-box">Ready to execute live against Apigee X + Vertex AI.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="inspectorOverlay" class="inspector-overlay" onclick="if (event.target === this) closeInspector()">
+    <div class="inspector-dialog">
+      <div class="inspector-dialog-head">
+        <label id="inspectorTitle">Live JSON-RPC 2.0 &amp; Apigee Policy Header Inspector</label>
+        <button class="close-btn" onclick="closeInspector()">Close (Esc)</button>
+      </div>
+      <pre id="inspectorPre"></pre>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = [
+      {
+        prompt: "Pull the December 2026 AAPL option chain Greeks, check our Pattern Day Trading margin policy rules, and attempt to place a 1-contract AAPL 235 covered call order on account ACCT-104829 at a $3.80 limit credit.",
+        exercises: "Cross-domain discovery (trading + knowledge) and per-tool mutation RBAC.",
+        expected: "Analyst returns Greeks and PDT policy but declines the order (read-only); Advisor completes all three including placing the covered call."
+      },
+      {
+        prompt: "List accounts in household HH-88210, check account ACCT-104829 balances and trading buying power, and summarize available cash liquidity.",
+        exercises: "Domain-level visibility filtering (accounts domain hidden vs. allowed).",
+        expected: "Analyst skips household/accounts tools and returns only trading buying power; Advisor returns full household accounts, balances, and liquidity."
+      },
+      {
+        prompt: "Analyze NVDA implied volatility skew and 14-day RSI technical setup, then check Option Approval Tier 2 spread rules.",
+        exercises: "Read-only multi-domain tool discovery across trading analytics and policy knowledge.",
+        expected: "Both Analyst and Advisor run the same 3 read-only tools with ~98-99% Turn-1 token savings."
+      }
+    ];
+
+    function renderScenarioNote(idx) {
+      const note = document.getElementById("scenarioNote");
+      [0, 1, 2].forEach(i => {
+        const b = document.getElementById("presetBtn" + i);
+        if (b) b.classList.toggle("active", i === idx);
+      });
+      if (idx >= 0 && PRESETS[idx]) {
+        note.innerHTML = `<strong>What this shows:</strong> ${PRESETS[idx].exercises}<br/><strong>Expected result:</strong> ${PRESETS[idx].expected}`;
+      } else {
+        note.innerHTML = `<strong>Custom prompt:</strong> Exercises live Apigee Progressive Discovery vs. Flat Fan-Out using the selected persona's API Product entitlements.`;
+      }
+    }
+
+    function setPreset(idx) {
+      document.getElementById("promptInput").value = PRESETS[idx].prompt;
+      renderScenarioNote(idx);
+    }
+
+    function onPromptEdited() {
+      const val = document.getElementById("promptInput").value.trim();
+      const matched = PRESETS.findIndex(p => p.prompt === val);
+      renderScenarioNote(matched);
+    }
+
+    function setStatus(text, isLoading) {
+      document.getElementById("statusBanner").textContent = text;
+      document.getElementById("statusSpinner").classList.toggle("active", Boolean(isLoading));
+    }
+
+    function renderProducts(productStr, personaLabel) {
+      const container = document.getElementById("kpiProduct");
+      const items = String(productStr || "").split(/\s*\+\s*/).filter(Boolean);
+      if (items.length === 0) {
+        container.innerHTML = `<div class="kpi-val" style="font-size:1.05rem;color:#93c5fd;">--</div>`;
+      } else {
+        const ul = document.createElement("ul");
+        ul.className = "product-list";
+        items.forEach(name => {
+          const li = document.createElement("li");
+          li.textContent = name;
+          li.title = name;
+          ul.appendChild(li);
+        });
+        container.innerHTML = "";
+        container.appendChild(ul);
+      }
+      document.getElementById("kpiProductSub").textContent = personaLabel || "Layer 1 ParsePayload + PayloadOperations";
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function showInspector(title, obj) {
+      document.getElementById("inspectorTitle").textContent = title;
+      document.getElementById("inspectorPre").textContent = JSON.stringify(obj, null, 2);
+      document.getElementById("inspectorOverlay").classList.add("open");
+    }
+
+    function closeInspector() {
+      document.getElementById("inspectorOverlay").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeInspector();
+    });
+
+    function renderWireList(containerId, frames, modeLabel) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      (frames || []).forEach(fr => {
+        const div = document.createElement("div");
+        div.className = "wire-item";
+        const target = fr.inner_target_tool || fr.tool_called || fr.method;
+        const hdrs = fr.apigee_headers || {};
+        const rbac = hdrs["X-Apigee-RBAC-Decision"] || hdrs["x-apigee-rbac-decision"] || "";
+        const cache = hdrs["X-MCP-Cache-Status"] || hdrs["x-mcp-cache-status"] || "";
+        const statusBadge = (fr.http_status >= 400 || (fr.response && fr.response.error))
+          ? `<span class="badge badge-red">HTTP ${fr.http_status} ${rbac || "BLOCKED"}</span>`
+          : `<span class="badge badge-green">HTTP ${fr.http_status} ${cache && cache !== "BYPASS" ? "· " + cache : ""}</span>`;
+        div.innerHTML = `
+          <span>[${fr.seq}] <strong>${fr.method}</strong> → ${target}</span>
+          <span>${fr.latency_ms} ms ${statusBadge}</span>
+        `;
+        div.onclick = () => showInspector(`${modeLabel} Frame #${fr.seq}: ${fr.method} -> ${target}`, fr);
+        el.appendChild(div);
+      });
+    }
+
+    function applyComparisonResult(data) {
+      const p = data.progressive;
+      const f = data.flat;
+      const d = data.deltas;
+
+      document.getElementById("kpiTurn1").textContent = `-${d.turn1_token_reduction_pct}%`;
+      document.getElementById("kpiTurn1Sub").textContent = `${fmtNum(f.turn1_schema_and_prompt_tokens)} → ${fmtNum(p.turn1_schema_and_prompt_tokens)} tokens`;
+
+      document.getElementById("kpiCum").textContent = `-${d.cumulative_token_reduction_pct}%`;
+      document.getElementById("kpiCumSub").textContent = `${fmtNum(f.cumulative_prompt_tokens)} → ${fmtNum(p.cumulative_prompt_tokens)} tokens`;
+
+      document.getElementById("kpiWire").textContent = `-${d.wire_bytes_reduction_pct}%`;
+      document.getElementById("kpiWireSub").textContent = `${(f.tools_list_wire_bytes / 1024).toFixed(1)} KB → ${(p.tools_list_wire_bytes / 1024).toFixed(1)} KB`;
+
+      renderProducts(data.product, data.persona);
+
+      const pLlm = p.llm_wall_ms ?? (p.llm_turns || []).reduce((a, t) => a + (t.latency_ms || 0), 0);
+      const pMcp = p.mcp_wall_ms ?? (p.wire_log || []).reduce((a, x) => a + (x.latency_ms || 0), 0);
+      document.getElementById("progBadge").textContent = `${p.tools_exposed_on_list} Meta-Tools (${(p.tools_list_wire_bytes / 1024).toFixed(1)} KB)`;
+      document.getElementById("progT1").textContent = fmtNum(p.turn1_schema_and_prompt_tokens);
+      document.getElementById("progCum").textContent = `${fmtNum(p.cumulative_prompt_tokens)} (${p.llm_turn_count} turns)`;
+      document.getElementById("progMs").textContent = `${fmtNum(Math.round(p.total_wall_ms))} ms`;
+      document.getElementById("progMsSplit").textContent = `${fmtNum(Math.round(pLlm))} ms LLM · ${fmtNum(Math.round(pMcp))} ms MCP`;
+      document.getElementById("progAnswer").textContent = p.final_answer || "(No text output)";
+      renderWireList("progWire", p.wire_log, "Progressive");
+
+      const fLlm = f.llm_wall_ms ?? (f.llm_turns || []).reduce((a, t) => a + (t.latency_ms || 0), 0);
+      const fMcp = f.mcp_wall_ms ?? (f.wire_log || []).reduce((a, x) => a + (x.latency_ms || 0), 0);
+      document.getElementById("flatBadge").textContent = `${f.tools_exposed_on_list} Full Schemas (${(f.tools_list_wire_bytes / 1024).toFixed(1)} KB)`;
+      document.getElementById("flatT1").textContent = fmtNum(f.turn1_schema_and_prompt_tokens);
+      document.getElementById("flatCum").textContent = `${fmtNum(f.cumulative_prompt_tokens)} (${f.llm_turn_count} turns)`;
+      document.getElementById("flatMs").textContent = `${fmtNum(Math.round(f.total_wall_ms))} ms`;
+      document.getElementById("flatMsSplit").textContent = `${fmtNum(Math.round(fLlm))} ms LLM · ${fmtNum(Math.round(fMcp))} ms MCP`;
+      document.getElementById("flatAnswer").textContent = f.final_answer || "(No text output)";
+      renderWireList("flatWire", f.wire_log, "Flat");
+    }
+
+    async function runComparison() {
+      const btn = document.getElementById("runCompareBtn");
+      btn.disabled = true;
+      setStatus("Executing live Progressive vs. Flat agent loops on Apigee + Gemini...", true);
+      try {
+        const resp = await fetch("/api/compare", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            persona: document.getElementById("personaSelect").value,
+            search_backend: "bm25",
+            model_family: "Gemini Flash",
+            prompt: document.getElementById("promptInput").value
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Request failed");
+        applyComparisonResult(data);
+        setStatus("Live comparison complete.", false);
+      } catch (err) {
+        setStatus("Error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runDirectRpc(actionType) {
+      setStatus(`Sending live JSON-RPC (${actionType}) to Apigee X...`, true);
+      try {
+        const resp = await fetch("/api/direct-rpc", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            persona: document.getElementById("personaSelect").value,
+            search_backend: "bm25",
+            action_type: actionType,
+            query: "option chain greeks"
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "RPC failed");
+        renderProducts(data.product, data.persona);
+        showInspector(`Direct Live Apigee RPC (${actionType}) — ${data.persona}`, data.frame);
+        setStatus(`Direct RPC '${actionType}' returned HTTP ${data.frame.http_status} in ${data.frame.latency_ms} ms.`, false);
+      } catch (err) {
+        setStatus("Error: " + err.message, false);
+      }
+    }
+
+    async function init() {
+      renderScenarioNote(0);
+      const resp = await fetch("/api/config");
+      const cfg = await resp.json();
+      document.getElementById("connectorUrl").textContent = cfg.single_connector_url || "N/A";
+    }
+    init();
+  </script>
+</body>
+</html>

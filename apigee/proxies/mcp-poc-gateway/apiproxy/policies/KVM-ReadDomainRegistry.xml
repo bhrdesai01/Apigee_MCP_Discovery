@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<KeyValueMapOperations name="KVM-ReadDomainRegistry" mapIdentifier="mcp-poc-config">
+    <DisplayName>Read Downstream MCP Domain Registry</DisplayName>
+    <Scope>environment</Scope>
+    <Get assignTo="private.domain_registry_json">
+        <Key>
+            <Parameter>domain_registry_json</Parameter>
+        </Key>
+    </Get>
+</KeyValueMapOperations>

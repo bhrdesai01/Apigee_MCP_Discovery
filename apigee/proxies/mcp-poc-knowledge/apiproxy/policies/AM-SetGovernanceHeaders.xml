@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-SetGovernanceHeaders">
+    <DisplayName>Set Governance Telemetry Headers</DisplayName>
+    <Set>
+        <Headers>
+            <Header name="X-Apigee-Domain-Proxy">mcp-poc-knowledge</Header>
+            <Header name="X-Apigee-MCP-Mode">apigee-mcp-discovery-proxy</Header>
+            <Header name="X-Apigee-API-Product">{verifyapikey.VerifyAPIKey-1.apiproduct.name}</Header>
+            <Header name="X-Apigee-Developer-App">{verifyapikey.VerifyAPIKey-1.developer.app.name}</Header>
+            <Header name="X-Apigee-MCP-Operation">{parsepayload.ParsePayload-MCP.operation}</Header>
+            <Header name="X-Apigee-RBAC-Decision">ALLOW</Header>
+        </Headers>
+    </Set>
+    <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</AssignMessage>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TargetEndpoint name="domain-https">
+    <PreFlow name="PreFlow">
+        <Request>
+            <Step>
+                <Name>AM-SetHttpsTargetUrl</Name>
+            </Step>
+        </Request>
+        <Response>
+            <Step>
+                <Name>JS-NormalizeMcpResponse</Name>
+            </Step>
+        </Response>
+    </PreFlow>
+    <HTTPTargetConnection>
+        <Properties>
+            <Property name="success.codes">1xx,2xx,3xx,4xx,5xx</Property>
+        </Properties>
+        <SSLInfo>
+            <Enabled>true</Enabled>
+            <IgnoreValidationErrors>true</IgnoreValidationErrors>
+        </SSLInfo>
+        <URL>https://placeholder.internal/mcp</URL>
+    </HTTPTargetConnection>
+</TargetEndpoint>

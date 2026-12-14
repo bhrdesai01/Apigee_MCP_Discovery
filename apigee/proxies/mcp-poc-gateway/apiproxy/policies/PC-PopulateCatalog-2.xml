@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PopulateCache name="PC-PopulateCatalog-2">
+    <DisplayName>Populate Credential-Scoped Catalog Cache Chunk 2</DisplayName>
+    <CacheKey>
+        <Prefix>mcp_poc_cat_v6_c2</Prefix>
+        <KeyFragment ref="request.header.x-api-key"/>
+    </CacheKey>
+    <Scope>Exclusive</Scope>
+    <ExpirySettings>
+        <TimeoutInSeconds>60</TimeoutInSeconds>
+    </ExpirySettings>
+    <Source>mcp.cat_chunk_2</Source>
+</PopulateCache>

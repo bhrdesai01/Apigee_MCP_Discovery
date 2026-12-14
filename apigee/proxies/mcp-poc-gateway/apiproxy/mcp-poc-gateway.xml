@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<APIProxy name="mcp-poc-gateway">
+    <DisplayName>MCP Single-Connector Progressive Discovery Gateway (v2.1)</DisplayName>
+    <Description>Domain-agnostic Layer 2 MCP Progressive Discovery Facade driven by ParsePayload-MCP Conditional Flows, SharedFlow governance, KVM Domain Registry, parallel async httpClient fan-out, and templated LocalTargetConnection routing.</Description>
+</APIProxy>

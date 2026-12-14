@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Javascript name="JS-FanoutCatalog" timeLimit="5000">
+    <DisplayName>Parallel Non-Blocking Fan-Out Across Registered MCP Domains</DisplayName>
+    <SSLInfo>
+        <Enabled>true</Enabled>
+        <IgnoreValidationErrors>true</IgnoreValidationErrors>
+    </SSLInfo>
+    <ResourceURL>jsc://JS-FanoutCatalog.js</ResourceURL>
+</Javascript>

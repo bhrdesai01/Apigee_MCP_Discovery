@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-NotificationAck">
+    <DisplayName>Acknowledge MCP Notification</DisplayName>
+    <Set>
+        <StatusCode>202</StatusCode>
+        <Payload/>
+    </Set>
+</AssignMessage>

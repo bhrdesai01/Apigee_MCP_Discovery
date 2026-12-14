@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TargetEndpoint name="domain-local">
+    <PreFlow name="PreFlow">
+        <Request>
+            <Step>
+                <Name>AM-ClearLocalPathSuffix</Name>
+            </Step>
+        </Request>
+        <Response/>
+    </PreFlow>
+    <LocalTargetConnection>
+        <Path>/{mcp.target_local_relpath}</Path>
+    </LocalTargetConnection>
+</TargetEndpoint>

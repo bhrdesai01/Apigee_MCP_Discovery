@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<SharedFlowBundle name="sf-mcp-domain-governance">
+    <DisplayName>MCP Domain &amp; Gateway Governance SharedFlow</DisplayName>
+    <Description>Reusable MCP governance sequence: ParsePayload (MCP JSON-RPC-2.0) -> VerifyAPIKey (x-api-key header) -> Per-Tool Quota -> SpikeArrest.</Description>
+    <SharedFlows>
+        <SharedFlow>default</SharedFlow>
+    </SharedFlows>
+</SharedFlowBundle>

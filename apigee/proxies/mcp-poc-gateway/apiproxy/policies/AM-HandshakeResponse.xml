@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-HandshakeResponse">
+    <DisplayName>MCP Initialize &amp; Discover Handshake Response</DisplayName>
+    <Set>
+        <StatusCode>200</StatusCode>
+        <Headers>
+            <Header name="Content-Type">application/json; charset=utf-8</Header>
+        </Headers>
+        <Payload contentType="application/json">{
+  "jsonrpc": "2.0",
+  "id": "{parsepayload.ParsePayload-MCP.json-rpc.request.id}",
+  "result": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "serverInfo": {
+      "name": "apigee-mcp-progressive-gateway",
+      "title": "Apigee Single-Connector Progressive Discovery MCP Gateway",
+      "version": "2.1.0"
+    },
+    "instructions": "This MCP gateway uses progressive tool discovery across governed enterprise domains. First call list_domains to inspect authorized domains and categories, then call search_tools to retrieve full JSON schemas for relevant tools, and invoke tools via call_tool using '&lt;domain&gt;__&lt;tool&gt;' names."
+  }
+}</Payload>
+    </Set>
+    <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</AssignMessage>

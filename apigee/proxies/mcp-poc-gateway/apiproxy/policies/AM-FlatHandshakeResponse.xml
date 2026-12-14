@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-FlatHandshakeResponse">
+    <DisplayName>MCP Flat Baseline Initialize Handshake Response</DisplayName>
+    <Set>
+        <StatusCode>200</StatusCode>
+        <Headers>
+            <Header name="Content-Type">application/json; charset=utf-8</Header>
+        </Headers>
+        <Payload contentType="application/json">{
+  "jsonrpc": "2.0",
+  "id": "{parsepayload.ParsePayload-MCP.json-rpc.request.id}",
+  "result": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "serverInfo": {
+      "name": "apigee-mcp-flat-baseline",
+      "title": "Apigee Flat Multi-Server MCP Baseline",
+      "version": "2.1.0"
+    },
+    "instructions": "This MCP gateway exposes all authorized enterprise tools directly via tools/list. Invoke matching tools directly using their '&lt;domain&gt;__&lt;tool&gt;' names."
+  }
+}</Payload>
+    </Set>
+    <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</AssignMessage>

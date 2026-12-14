@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RaiseFault name="RF-InvalidDomainRoute">
+    <DisplayName>Invalid Domain Tool Namespace</DisplayName>
+    <FaultResponse>
+        <Set>
+            <StatusCode>200</StatusCode>
+            <Headers>
+                <Header name="Content-Type">application/json; charset=utf-8</Header>
+            </Headers>
+            <Payload contentType="application/json">{"jsonrpc":"2.0","id":"{parsepayload.ParsePayload-MCP.json-rpc.request.id}","error":{"code":-32602,"message":"{mcp.route_error_msg}"}}</Payload>
+        </Set>
+    </FaultResponse>
+</RaiseFault>

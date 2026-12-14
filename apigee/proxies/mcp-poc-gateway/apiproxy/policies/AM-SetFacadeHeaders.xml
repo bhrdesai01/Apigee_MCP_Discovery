@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-SetFacadeHeaders">
+    <DisplayName>Set Facade Telemetry Headers</DisplayName>
+    <Set>
+        <Headers>
+            <Header name="X-Apigee-Facade-Proxy">mcp-poc-gateway</Header>
+            <Header name="X-MCP-Cache-Status">{mcp.cache_status}</Header>
+            <Header name="Access-Control-Allow-Origin">*</Header>
+            <Header name="Access-Control-Allow-Methods">POST, GET, OPTIONS, DELETE</Header>
+            <Header name="Access-Control-Allow-Headers">Content-Type, Accept, x-api-key, Authorization, MCP-Protocol-Version, Mcp-Session-Id</Header>
+            <Header name="Access-Control-Expose-Headers">X-Apigee-Facade-Proxy, X-Apigee-Domain-Proxy, X-Apigee-API-Product, X-Apigee-Developer-App, X-Apigee-MCP-Operation, X-Apigee-RBAC-Decision, X-MCP-Cache-Status, MCP-Protocol-Version, Mcp-Session-Id</Header>
+        </Headers>
+    </Set>
+    <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</AssignMessage>

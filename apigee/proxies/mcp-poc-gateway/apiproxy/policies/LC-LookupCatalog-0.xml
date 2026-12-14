@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<LookupCache name="LC-LookupCatalog-0">
+    <DisplayName>Lookup Credential-Scoped Catalog Cache Chunk 0</DisplayName>
+    <CacheKey>
+        <Prefix>mcp_poc_cat_v6_c0</Prefix>
+        <KeyFragment ref="request.header.x-api-key"/>
+    </CacheKey>
+    <Scope>Exclusive</Scope>
+    <AssignTo>mcp.cat_chunk_0</AssignTo>
+</LookupCache>

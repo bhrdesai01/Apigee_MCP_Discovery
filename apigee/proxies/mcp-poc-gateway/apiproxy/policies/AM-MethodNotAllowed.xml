@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-MethodNotAllowed">
+    <DisplayName>Return 405 Method Not Allowed for GET/DELETE</DisplayName>
+    <Set>
+        <StatusCode>405</StatusCode>
+        <ReasonPhrase>Method Not Allowed</ReasonPhrase>
+        <Headers>
+            <Header name="Allow">POST, OPTIONS</Header>
+            <Header name="Content-Type">application/json; charset=utf-8</Header>
+        </Headers>
+        <Payload contentType="application/json">{"error":"Method not allowed; use POST with JSON-RPC 2.0."}</Payload>
+    </Set>
+</AssignMessage>

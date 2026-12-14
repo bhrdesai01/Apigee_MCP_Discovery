@@ -1,0 +1,24 @@
+[
+  {
+    "id": "trading",
+    "title": "Retail & Derivatives Trading",
+    "description": "Real-time equity & option chains, Greeks, technical indicators, watchlists, margin calculators, and equity/multi-leg option order execution.",
+    "local_path": "/mcp-poc/v1/domains/trading",
+    "backend_type": "cloud-run-mcp"
+  },
+  {
+    "id": "accounts",
+    "title": "Account Servicing & Money Movement",
+    "description": "Household account balances, cash sweep yields, statements, 1099 tax documents, beneficiaries, ACH transfers, journals, and wires.",
+    "local_path": "/mcp-poc/v1/domains/accounts",
+    "backend_type": "cloud-run-mcp"
+  },
+  {
+    "id": "knowledge",
+    "title": "Brokerage Policy, Margin & Settlement Knowledge Base",
+    "description": "FINRA Rule 4210 margin handbook, Option Approval Tiers 0-3, T+1 settlement rules, Pattern Day Trader policy, wash-sale rules, and fee schedules.",
+    "local_path": "/mcp",
+    "backend_type": "apigee-mcp-discovery-proxy",
+    "transport": "https"
+  }
+]

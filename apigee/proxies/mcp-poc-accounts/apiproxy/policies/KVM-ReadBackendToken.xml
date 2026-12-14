@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<KeyValueMapOperations name="KVM-ReadBackendToken" mapIdentifier="mcp-poc-config">
+    <DisplayName>Read Encrypted Backend Token</DisplayName>
+    <Scope>environment</Scope>
+    <Get assignTo="private.backend_gateway_token">
+        <Key>
+            <Parameter>backend_gateway_token</Parameter>
+        </Key>
+    </Get>
+</KeyValueMapOperations>

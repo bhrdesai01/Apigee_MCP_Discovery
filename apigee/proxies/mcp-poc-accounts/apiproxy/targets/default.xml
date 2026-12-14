@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TargetEndpoint name="default">
+    <PreFlow name="PreFlow">
+        <Request>
+            <Step>
+                <Name>KVM-ReadBackendToken</Name>
+            </Step>
+            <Step>
+                <Name>AM-InjectBackendHeaders</Name>
+            </Step>
+        </Request>
+        <Response/>
+    </PreFlow>
+    <HTTPTargetConnection>
+        <Authentication>
+            <HeaderName>X-Serverless-Authorization</HeaderName>
+            <GoogleIDToken>
+                <Audience>${CLOUD_RUN_URL}</Audience>
+            </GoogleIDToken>
+        </Authentication>
+        <URL>${CLOUD_RUN_URL}/accounts/mcp</URL>
+    </HTTPTargetConnection>
+</TargetEndpoint>

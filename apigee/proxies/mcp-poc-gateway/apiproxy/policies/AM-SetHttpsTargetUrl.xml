@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage name="AM-SetHttpsTargetUrl">
+    <DisplayName>Set Dynamic HTTPS Target URL for MCP Discovery Proxy</DisplayName>
+    <AssignVariable>
+        <Name>target.copy.pathsuffix</Name>
+        <Value>false</Value>
+    </AssignVariable>
+    <AssignVariable>
+        <Name>target.url</Name>
+        <Template>https://{request.header.host}/{mcp.target_local_relpath}</Template>
+    </AssignVariable>
+</AssignMessage>

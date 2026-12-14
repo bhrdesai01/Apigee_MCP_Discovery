@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ExtractVariables name="EV-ExtractToolArgs">
+    <DisplayName>Extract Nested MCP Tool Arguments</DisplayName>
+    <Source clearPayload="false">request</Source>
+    <VariablePrefix>mcp.arg</VariablePrefix>
+    <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+    <JSONPayload>
+        <Variable name="queries_json">
+            <JSONPath>$.params.arguments.queries</JSONPath>
+        </Variable>
+        <Variable name="query">
+            <JSONPath>$.params.arguments.query</JSONPath>
+        </Variable>
+        <Variable name="domain">
+            <JSONPath>$.params.arguments.domain</JSONPath>
+        </Variable>
+        <Variable name="category">
+            <JSONPath>$.params.arguments.category</JSONPath>
+        </Variable>
+        <Variable name="limit">
+            <JSONPath>$.params.arguments.limit</JSONPath>
+        </Variable>
+        <Variable name="tool_name">
+            <JSONPath>$.params.arguments.tool_name</JSONPath>
+        </Variable>
+        <Variable name="inner_arguments_json">
+            <JSONPath>$.params.arguments.arguments</JSONPath>
+        </Variable>
+        <Variable name="flat_arguments_json">
+            <JSONPath>$.params.arguments</JSONPath>
+        </Variable>
+    </JSONPayload>
+</ExtractVariables>
