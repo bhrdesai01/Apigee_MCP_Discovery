@@ -1,4 +1,6 @@
-# Apigee Enterprise MCP Gateway — Progressive Discovery PoC
+# Apigee_MCP_Discovery
+
+## Apigee Enterprise MCP Gateway — Progressive Discovery PoC
 
 > [!CAUTION]
 > **Disclaimer — Not an Officially Supported Google Product**
